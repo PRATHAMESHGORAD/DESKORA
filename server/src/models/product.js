@@ -11,7 +11,7 @@ const productSchema = mongoose.Schema({
         {
          color:{
          type:String,
-         enum:["black","sivler","white"],
+         enum:["black","silver","white"],
          required:true
         },
         stock:{

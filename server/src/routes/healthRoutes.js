@@ -1,8 +1,8 @@
 const express  = require('express');
 const getHealth = require('../controllers/healthController');
-const router = express.Router()
+const router = express.Router();
 
-router.get("/health",getHealth)
+router.get("/",getHealth)
 
 module.exports = router;
 
