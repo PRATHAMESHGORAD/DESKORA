@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
-const connectDB = ()=>{
-    mongoose.connect("mongodb://localhost:27017/DESKORA")
+const connectDB =  async()=>{
+     await mongoose.connect("mongodb://localhost:27017/DESKORA")
     .then(()=>{
         console.log("connected db");
         
