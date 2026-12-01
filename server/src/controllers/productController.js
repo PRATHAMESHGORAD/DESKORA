@@ -1,4 +1,4 @@
-const {createProduct,getAllProducts,getProductById,putProductById,deleteProductById} = require('../services/productService');
+const {createProduct,getAllProducts,getProductById,putProductById,deleteProductById,limitProductsByPage,searchProductByName,sortProductByPrice} = require('../services/productService');
 
 
 const addProduct = async(req,res)=>{
@@ -27,6 +27,7 @@ const getProduct = async(req,res)=>{
     try{
         const productData = req.query;
         const product = await getAllProducts(productData);
+    
         res.status(200).json({
             success:true,
             message: 'product finded',
@@ -114,6 +115,55 @@ const deleteProduct = async(req,res)=>{
         })
     }
 }
+const limitProductPage = async(req,res)=>{
+    try {
+        const {page="1",limit="10"} = req.query;
+        const pageNumber  = Number(page);
+        const limitNumber = Number(limit);
+        const  product = await limitProductsByPage(page,limit);
+        res.status(200).json({
+            success:true,
+            message: 'product page limted',
+            data: product
+        })
+    } catch (error) {
+        res.status(500).json({
+            success:false,
+            message:error.message
+        })
+    }
+}
+ const searchProducts = async(req,res)=>{
+    try {
+        const productData = req.query;
+        const product = await searchProductByName(productData);
+        res.status(200).json({
+            success:true,
+            message: 'product name searched and finded successfully',
+            data: product
+        })
+    } catch (error) {
+        res.status(500).json({
+            success:false,
+            message:error.message
+        })
+    }
+ }
+ const sortProducts = async(req,res)=>{
+    try {
+        const sortType = req.query;
+        const product = await sortProductByPrice(sortType);
+        res.status(200).json({
+            success:true,
+            message: 'product sorted ',
+            data: product
+        })
+    } catch (error) {
+        res.status(500).json({
+            success:false,
+            message:error.message
+        })
+    }
+ }
 
-
-module.exports = {addProduct,getProduct,getProductId,updateProduct,deleteProduct};
+module.exports = {addProduct,getProduct,getProductId,updateProduct,deleteProduct,limitProductPage,searchProducts,sortProducts};
