@@ -57,4 +57,34 @@ const sortProductByPrice = async (productData)=>{
     const  product = await Product.find().sort(sortBy);
     return product;
 }
-module.exports = {createProduct,getAllProducts,getProductById,putProductById,deleteProductById,limitProductsByPage,searchProductByName,sortProductByPrice};
+
+const getFilteredProducts= async(productData,page=1,limit=10)=>{
+   const {category,minPrice,maxPrice,search,sortType} = productData;
+   const filter={};
+   const sortOptions = {
+        newest: {createdAt: -1},
+        'price-low': {price:1},
+        'price-high':{price:-1}
+    }
+    const sortBy = sortOptions[sortType]||sortOptions.newest;
+   if(category){
+        filter.category = category;
+   }
+   if(minPrice || maxPrice){
+    filter.price= {};
+   }
+   if(minPrice){filter.price.$gte = Number(minPrice);}
+   if(maxPrice){filter.price.$lte = Number(maxPrice);}
+   if(search){
+    filter.name = {$regex:search,$options: "i"}
+   }
+   const skip = ((page-1)*limit)
+   
+   const totalProducts = await Product.countDocuments(filter);
+   const totalPages = Math.ceil(totalProducts/limit);
+   const currentPage = page;
+
+   const product = await Product.find(filter).sort(sortBy).skip(skip).limit(limit);
+   return {product,totalProducts,totalPages,currentPage,limit};
+}
+module.exports = {createProduct,getAllProducts,getProductById,putProductById,deleteProductById,limitProductsByPage,searchProductByName,sortProductByPrice,getFilteredProducts};

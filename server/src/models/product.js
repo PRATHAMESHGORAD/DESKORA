@@ -6,7 +6,15 @@ const productSchema = mongoose.Schema({
     description:{type:String,required:true},
     price:{type:Number,required:true},
     category:{type:String,required:true},
-    imageUrl:{type:String,required:true},
+    
+    images: 
+        [
+    {
+        url: {type:String,required:true},
+        isMain: {type:Boolean,default:false}
+    }
+    ],
+    
     variants:[
         {
          color:{

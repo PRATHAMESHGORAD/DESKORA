@@ -1,4 +1,4 @@
-const {createProduct,getAllProducts,getProductById,putProductById,deleteProductById,limitProductsByPage,searchProductByName,sortProductByPrice} = require('../services/productService');
+const {createProduct,getAllProducts,getProductById,putProductById,deleteProductById,limitProductsByPage,searchProductByName,sortProductByPrice,getFilteredProducts} = require('../services/productService');
 
 
 const addProduct = async(req,res)=>{
@@ -120,7 +120,7 @@ const limitProductPage = async(req,res)=>{
         const {page="1",limit="10"} = req.query;
         const pageNumber  = Number(page);
         const limitNumber = Number(limit);
-        const  product = await limitProductsByPage(page,limit);
+        const  product = await limitProductsByPage(pageNumber,limitNumber);
         res.status(200).json({
             success:true,
             message: 'product page limted',
@@ -165,5 +165,25 @@ const limitProductPage = async(req,res)=>{
         })
     }
  }
+ const filterdProducts = async(req,res)=>{
+    try {
+        const productData = req.query;
+        const {page="1",limit="10"} = req.query;
+        const pageNumber  = Number(page);
+        const limitNumber = Number(limit);
+        const product= await getFilteredProducts(productData,pageNumber,limitNumber);
+        res.status(200).json({
+            success:true,
+            message:'product filtered',
+            data:product
+        })
 
-module.exports = {addProduct,getProduct,getProductId,updateProduct,deleteProduct,limitProductPage,searchProducts,sortProducts};
+    } catch (error) {
+        res.status(500).json({
+            success:false,
+            message:error.message
+        })
+    }
+ }
+
+module.exports = {addProduct,getProduct,getProductId,updateProduct,deleteProduct,limitProductPage,searchProducts,sortProducts,filterdProducts};
