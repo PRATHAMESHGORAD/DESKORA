@@ -2,7 +2,7 @@ const userModel = require('../models/user');
 const asyncHandler = require('../utils/asyncHandler');
 const sendResponse = require('../utils/sendResponse');
 const {generateAccessTokens,generateRefreshTokens} = require('../utils/jwt');
-
+const jwt = require('jsonwebtoken')
 
 const register = asyncHandler(async (req,res)=>{
     const {name,email,password} = req.body;
@@ -39,10 +39,26 @@ const login = asyncHandler(async (req,res)=>{
     const accessToken = generateAccessTokens(user._id,user.role);
     const refreshToken = generateRefreshTokens(user._id);
 
+    user.refreshToken = refreshToken;
+    await user.save()
     return sendResponse(res,200,true,'user logged successfully',{
         user: { _id: user._id, name: user.name, email: user.email, role: user.role },accessToken,refreshToken
     })
+})
+const refreshAccessToken = asyncHandler(async (req,res)=>{
+    const token = req.body.refreshToken;
+    if(!token) {return sendResponse(res,401,false,'No refresh Token')}
 
+    const decode = jwt.verify(token,process.env.REFRESH_TOKEN_SECRET);
+    const user = await userModel.findById(decode.userId).select('+refreshToken')
+
+    if(!user || user.refreshToken !== token){
+        return sendResponse(res,401,false,'invlaide refresh token')
+    }
+    
+    const newAccess = generateAccessTokens(user._id,user.role)
+       return sendResponse(res,200,true,'new refresh token',{accessToken:newAccess})
     
 })
-module.exports = {register,login};
+
+module.exports = {register,login,refreshAccessToken};
