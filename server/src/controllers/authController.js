@@ -20,6 +20,8 @@ const register = asyncHandler(async (req,res)=>{
     const user = await userModel.create({name,email,password});
     const accessToken = generateAccessTokens(user._id,user.role);
     const refreshToken = generateRefreshTokens(user._id);
+    user.refreshToken = refreshToken;
+    await user.save()
     return sendResponse(res,201,true,'user created successfully',{
         user: { _id: user._id, name: user.name, email: user.email, role: user.role },accessToken,refreshToken
     })
@@ -49,7 +51,12 @@ const refreshAccessToken = asyncHandler(async (req,res)=>{
     const token = req.body.refreshToken;
     if(!token) {return sendResponse(res,401,false,'No refresh Token')}
 
-    const decode = jwt.verify(token,process.env.REFRESH_TOKEN_SECRET);
+    let decode;
+    try {
+       decode = jwt.verify(token,process.env.REFRESH_TOKEN_SECRET);
+    } catch (error) {
+        return sendResponse(res,401,false,'errorwillbe better')
+    }
     const user = await userModel.findById(decode.userId).select('+refreshToken')
 
     if(!user || user.refreshToken !== token){
