@@ -69,7 +69,10 @@ const refreshAccessToken = asyncHandler(async (req,res)=>{
 })
 
 const logout = asyncHandler(async (req,res)=>{
-    
+    const token = req.cookies.refreshToken;
+    if(token){
+        const user = await userModel.findOne({refreshToken : token}).select('+refreshToken')
+    }
 })
 
 module.exports = {register,login,refreshAccessToken};
