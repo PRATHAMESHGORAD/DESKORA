@@ -1,5 +1,5 @@
 const express = require('express');
-const {register,login,refreshAccessToken} = require('../controllers/authController');
+const {register,login,refreshAccessToken,logout} = require('../controllers/authController');
 const {Protect} = require('../middleware/authmiddleware')
 const {adminOnly} = require('../middleware/adminmiddleware');
 
@@ -8,6 +8,7 @@ const router = express.Router();
 router.post("/register",register);
 router.post("/login",login);
 router.post("/refresh",refreshAccessToken);
+router.post("/logout",logout);
 
 router.get("/me",Protect,(req,res)=>{
     return res.status(200).json({

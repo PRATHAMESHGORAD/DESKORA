@@ -21,9 +21,16 @@ const register = asyncHandler(async (req,res)=>{
     const accessToken = generateAccessTokens(user._id,user.role);
     const refreshToken = generateRefreshTokens(user._id);
     user.refreshToken = refreshToken;
-    await user.save()
+    await user.save({validateBeforeSave : false})
+    res.cookie('refreshToken',refreshToken,{
+        httpOnly:true,
+        secure : process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge : 7 * 24 * 60 * 60 * 1000
+    })
+
     return sendResponse(res,201,true,'user created successfully',{
-        user: { _id: user._id, name: user.name, email: user.email, role: user.role },accessToken,refreshToken
+        user: { _id: user._id, name: user.name, email: user.email, role: user.role },accessToken
     })
 })
 
@@ -42,20 +49,26 @@ const login = asyncHandler(async (req,res)=>{
     const refreshToken = generateRefreshTokens(user._id);
 
     user.refreshToken = refreshToken;
-    await user.save()
+    await user.save({validateBeforeSave : false})
+    res.cookie('refreshToken',refreshToken,{
+        httpOnly:true,
+        secure : process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge : 7 * 24 * 60 * 60 * 1000
+    })
     return sendResponse(res,200,true,'user logged successfully',{
-        user: { _id: user._id, name: user.name, email: user.email, role: user.role },accessToken,refreshToken
+        user: { _id: user._id, name: user.name, email: user.email, role: user.role },accessToken
     })
 })
 const refreshAccessToken = asyncHandler(async (req,res)=>{
-    const token = req.body.refreshToken;
+    const token = req.cookies.refreshToken;
     if(!token) {return sendResponse(res,401,false,'No refresh Token')}
 
     let decode;
     try {
        decode = jwt.verify(token,process.env.REFRESH_TOKEN_SECRET);
     } catch (error) {
-        return sendResponse(res,401,false,'errorwillbe better')
+        return sendResponse(res,401,false,'Invalid refresh token')
     }
     const user = await userModel.findById(decode.userId).select('+refreshToken')
 
@@ -72,7 +85,14 @@ const logout = asyncHandler(async (req,res)=>{
     const token = req.cookies.refreshToken;
     if(token){
         const user = await userModel.findOne({refreshToken : token}).select('+refreshToken')
+        if(user){
+            user.refreshToken = null;
+            await user.save({validateBeforeSave : false})
+        }
     }
+    res.clearCookie('refreshToken')
+    return sendResponse(res,200,true,'successfully logged out')
+
 })
 
-module.exports = {register,login,refreshAccessToken};
+module.exports = {register,login,refreshAccessToken,logout};
