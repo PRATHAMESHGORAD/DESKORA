@@ -21,6 +21,19 @@ const addCart = asyncHandler(async(req,res)=>{
     if(!product){
         return sendResponse(res,404,false,'product not available')
     }
+
+    let cart = await cartModel.findOne({user: req.user._id});
+    if(!cart){
+        cart = await cartModel.create({user: req.user._id,items: [{product:productId,quantity}]})
+    }else{
+        const existingItem = cart.items.find(item => item.product.toString() === productId)
+        if(existingItem){
+            existingItem.quantity += quantity
+        }else{
+            cart.items.push({product:productId,quantity})
+        }
+        await cart.save()
+    }
     
 })
 module.exports = {getCart,addCart}
