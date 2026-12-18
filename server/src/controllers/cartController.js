@@ -43,11 +43,11 @@ const updateCart = asyncHandler(async(req,res)=>{
         return sendResponse(res,404,false,'cart doesnot exist')
     }
     const {productId,quantity=1} = req.body;
-    const existingItem = cart.items.find(item => item.product.toString() === productId)
-    if(!existingItem){
+    const Item = cart.items.find(item => item.product.toString() === productId)
+    if(!Item){
         return sendResponse (res,404,false,'items doenot exist ')
     }else{
-        existingItem.quantity = quantity
+        Item.quantity = quantity
     }
     await cart.save()
     return sendResponse(res,200,true,'cart updated successfully',cart)
