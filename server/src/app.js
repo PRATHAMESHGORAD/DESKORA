@@ -4,7 +4,7 @@ const {connectDB} = require('./config/db')
 const healthRouter = require('./routes/healthRoutes');
 const productRouter = require('./routes/productRoutes');
 const authRouter = require('./routes/authRoutes');
-
+const cartRouter = require('./routes/cartRoutes')
 
 const app = express();
 
@@ -14,6 +14,6 @@ app.use(cookieParser());
 app.use("/health",healthRouter);
 app.use("/products",productRouter);
 app.use("/auth",authRouter);
-
+app.use("/api",cartRouter);
 
 module.exports = app;

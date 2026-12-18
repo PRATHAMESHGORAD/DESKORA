@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 
-const cartItemSchema = mongoose.Schema({
+const cartItemSchema = new mongoose.Schema({
     product:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'product',
@@ -15,7 +15,7 @@ const cartItemSchema = mongoose.Schema({
         
     }
 })
-const cartSchema = mongoose.Schema({
+const cartSchema = new mongoose.Schema({
     user:{
         type:mongoose.Schema.Types.ObjectId,
         ref:'user',
@@ -25,4 +25,4 @@ const cartSchema = mongoose.Schema({
     items:[cartItemSchema]
 },{timestamps:true})
 const cartModel = mongoose.model("cart",cartSchema)
-module.exports = {cartModel}
+module.exports = cartModel
