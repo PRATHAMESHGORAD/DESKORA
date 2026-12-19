@@ -52,4 +52,20 @@ const updateCart = asyncHandler(async(req,res)=>{
     await cart.save()
     return sendResponse(res,200,true,'cart updated successfully',cart)
 })
-module.exports = {getCart,addCart,updateCart}
+
+const removeCart = asyncHandler(async(req,res)=>{
+    const cart = await cartModel.findOne({user: req.user._id})
+    if(!cart){
+        return sendResponse(res,404,false,'cart doesnot exist')
+    }
+    const {productId} = req.body;
+    const ItemIndex = cart.items.findIndex(item => item.product.toString() === productId)
+    if(ItemIndex === -1){
+        return sendResponse(res,404,false,'product doesnot exist')
+    }else{
+        cart.items.splice(ItemIndex,1)
+    }
+    await cart.save()
+    return sendResponse(res,200,true,'cart removed successfully',cart)
+})
+module.exports = {getCart,addCart,updateCart,removeCart}
