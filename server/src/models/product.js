@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const productSchema = mongoose.Schema({
     name:{type:String,required:true},
     slug:{type:String,required:true,unique:true},
+    discountPrice:{type:Number,require:true},
     description:{type:String,required:true},
     price:{type:Number,required:true},
     category:{type:String,required:true},
