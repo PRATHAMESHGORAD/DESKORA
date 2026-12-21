@@ -17,7 +17,7 @@ const orderSchema = new mongoose.Schema({
     },
     items:[orderItemSchema],
     totalAmount:{type:Number,required:true},
-    shoppingAddress:{
+    shippingAddress:{
         street:String,
         city:String,
         state:String,

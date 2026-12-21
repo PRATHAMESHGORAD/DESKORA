@@ -5,7 +5,7 @@ const asyncHandler = require('../utils/asyncHandler')
 const sendResponse = require('../utils/sendResponse');
 
 const mockPayment = asyncHandler(async(req,res)=>{
-    const {shoppingAddress} = req.body;
+    const {shippingAddress} = req.body;
     const cart = await cartModel.findOne({user: req.user._id}).populate('items.product')
     
     if(!cart || cart.items.length ===  0 ){
@@ -23,11 +23,20 @@ const mockPayment = asyncHandler(async(req,res)=>{
             price:item.product.discountPrice || item.product.price
         })),
         totalAmount,
-        shoppingAddress,
+        shippingAddress,
         status: 'confirmed',
 
     })
     await cartModel.findOneAndDelete({user: req.user._id})
     return sendResponse(res,201,true,'order placed successfully',order)
 })
-module.exports = {mockPayment}
+const getMyOrders = asyncHandler(async(req,res)=>{
+    const orders = await orderModel.find({user: req.user._id})
+    if(orders.length === 0){
+        return sendResponse(res,200,true,'orders are empty',orders)
+    }
+    return sendResponse(res,200,true,'orders fetched successfully',orders)
+
+    const singleorder = await orderModel.findOne({user:req.user._id,_id:req.params.orderId})
+})
+module.exports = {mockPayment,getMyOrders}
