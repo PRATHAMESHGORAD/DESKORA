@@ -25,5 +25,5 @@ const reviewSchema = new mongoose.Schema({
    
 },{timestamps:true})
 reviewSchema.index({product:1,user:1},{unique:true})
-const reviewModel = mongoose.model("reveiw",reviewSchema)
+const reviewModel = mongoose.model("review",reviewSchema)
 module.exports = reviewModel
