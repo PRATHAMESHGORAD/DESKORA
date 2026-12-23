@@ -5,7 +5,8 @@ const healthRouter = require('./routes/healthRoutes');
 const productRouter = require('./routes/productRoutes');
 const authRouter = require('./routes/authRoutes');
 const cartRouter = require('./routes/cartRoutes');
-const orderRouter = require('./routes/orderRoutes')
+const orderRouter = require('./routes/orderRoutes');
+const reviewRouter = require('./routes/reviewRoutes')
 
 const app = express();
 
@@ -17,5 +18,6 @@ app.use("/products",productRouter);
 app.use("/auth",authRouter);
 app.use("/api",cartRouter);
 app.use("/orders",orderRouter);
+app.use("/review",reviewRouter)
 
 module.exports = app;

@@ -32,6 +32,14 @@ const productSchema = mongoose.Schema({
     ],  
     
     ratings:{type:Number,required:true,min:0,max:5},
+     ratingAvg:{
+        type:Number,
+        default:0
+    },
+    ratingCount:{
+        type:Number,
+        default:0
+    },
     isActive:{
         type:Boolean,
         default:true,
