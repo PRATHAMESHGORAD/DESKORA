@@ -51,7 +51,7 @@ const deleteReview = asyncHandler(async(req,res)=>{
     await productModel.findByIdAndUpdate(productId,{
          ratingCount: delreview.length,ratingAvg
     })
-    return sendResponse(res,200,true,'review deleted successfully',delreview)
+    return sendResponse(res,200,true,'review deleted successfully')
 })
 
 module.exports = {addReview,getProductReview,deleteReview}
