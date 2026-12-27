@@ -1,5 +1,5 @@
 const {createProduct,getAllProducts,getProductById,putProductById,deleteProductById,limitProductsByPage,searchProductByName,sortProductByPrice,getFilteredProducts} = require('../services/productService');
-
+const redis = require('../config/redis')
 
 const addProduct = async(req,res)=>{
     try{
