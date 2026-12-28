@@ -60,26 +60,47 @@ const login = asyncHandler(async (req,res)=>{
         user: { _id: user._id, name: user.name, email: user.email, role: user.role },accessToken
     })
 })
-const refreshAccessToken = asyncHandler(async (req,res)=>{
+
+const refreshAccessToken = asyncHandler(async (req, res) => {
     const token = req.cookies.refreshToken;
-    if(!token) {return sendResponse(res,401,false,'No refresh Token')}
+
+    if (!token) {
+        return sendResponse(res, 401, false, 'No refresh token');
+    }
 
     let decode;
-    try {
-       decode = jwt.verify(token,process.env.REFRESH_TOKEN_SECRET);
-    } catch (error) {
-        return sendResponse(res,401,false,'Invalid refresh token')
-    }
-    const user = await userModel.findById(decode.userId).select('+refreshToken')
 
-    if(!user || user.refreshToken !== token){
-        return sendResponse(res,401,false,'invlaide refresh token')
+    try {
+        decode = jwt.verify(token, process.env.REFRESH_TOKEN_SECRET);
+    } catch (error) {
+        return sendResponse(res, 401, false, 'Invalid refresh token');
     }
-    
-    const newAccess = generateAccessTokens(user._id,user.role)
-       return sendResponse(res,200,true,'new refresh token',{accessToken:newAccess})
-    
-})
+
+    const user = await userModel.findById(decode.userId).select('+refreshToken');
+
+    if (!user || user.refreshToken !== token) {
+        return sendResponse(res, 401, false, 'Invalid refresh token');
+    }
+
+    const newAccessToken = generateAccessTokens(user._id, user.role);
+    const newRefreshToken = generateRefreshTokens(user._id);
+
+    user.refreshToken = newRefreshToken;
+
+    await user.save({ validateBeforeSave: false });
+
+    res.cookie('refreshToken', newRefreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: 7 * 24 * 60 * 60 * 1000
+    });
+
+    return sendResponse(res, 200, true, 'Tokens refreshed successfully', {
+        accessToken: newAccessToken
+    });
+});
+
 
 const logout = asyncHandler(async (req,res)=>{
     const token = req.cookies.refreshToken;

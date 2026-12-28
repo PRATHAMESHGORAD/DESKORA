@@ -6,7 +6,12 @@ const {connectDB} = require('./src/config/db')
 
 const startServer = async()=>{
       await connectDB();
-      await redis.connect();
+      
+    try {
+        await redis.connect();
+    } catch (err) {
+        console.log('Redis unavailable:', err.message);
+    }
       app.listen(5000, ()=>{
      console.log("server is running");
 });
